@@ -17,3 +17,5 @@ In the following experiment, I benchmarked the performance of the CPU vs GPU add
 | Run 9   | 6053   | 1499  |
 | Mean    | 5958.2 | 1416.7|
 | Variance| 18002.18 |19018.68 |
+
+At roughly n=217,000 the GPU surpasses the CPU in performance.
