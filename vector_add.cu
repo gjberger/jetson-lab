@@ -32,10 +32,11 @@ int main() {
 	int gridSize = (n + blockSize - 1) / blockSize;
 
 	printf("Running vector addition on GPU with %d blocks of %d threads...\n", gridSize, blockSize);
-
+	
 	auto t1 = std::chrono::high_resolution_clock::now();
 	vectorAdd<<<gridSize, blockSize>>>(a,b,c,n);
-
+	// Note, synchronization MUST happen before you measure second kernel
+	cudaDeviceSynchronize();
 	auto t2 = std::chrono::high_resolution_clock::now();
 
 	auto duration_nano = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
@@ -43,21 +44,18 @@ int main() {
 	std::cout << "Elapsed time: " << duration_nano.count() << " nanoseconds.\n";
 	std::cout << "Elapsed time: " << duration_micro.count() << " microseconds.\n";
 
-	cudaDeviceSynchronize();
-
 	printf("Running vector addition on CPU\n");
 	
-	t1 = std::chrono::high_resolution_clock::now();
-	for (int i = 0; i < n; i++) {
-		d[i] = a[i] + b[i];
-	}
-	t2 = std::chrono::high_resolution_clock::now();
+		t1 = std::chrono::high_resolution_clock::now();
+		for (int j = 0; j < n; j++) {
+			d[j] = a[j] + b[j];
+		}
+		t2 = std::chrono::high_resolution_clock::now();
 
-	duration_nano = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
-	duration_micro = std::chrono::duration_cast<std::chrono::microseconds>(t2 - t1);
-	std::cout << "Elapsed time: " << duration_nano.count() << " nanoseconds.\n";
-	std::cout << "Elapsed time: " << duration_micro.count() << " microseconds.\n";
-
+		duration_nano = std::chrono::duration_cast<std::chrono::nanoseconds>(t2 - t1);
+		duration_micro = std::chrono::duration_cast<std::chrono::microseconds>(t2 - t1);
+		std::cout << "Elapsed time: " << duration_nano.count() << " nanoseconds.\n";
+		std::cout << "Elapsed time: " << duration_micro.count() << " microseconds.\n";
 	printf("verifying results...\n");
 
 	bool success = true;
